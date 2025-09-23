@@ -751,17 +751,17 @@ set_theme!(myTheme)
 
 f = Figure()
 
-# ax1 = Axis(f[1,1],aspect=1.5)
+ax1 = Axis(f[1,1],aspect=1.5)
 # make_ax!(ax1,"ZrnLaserPlots/20SD06/TransectScaling2/",is_scaled=true, special = "Zrn26", elem = "U")
 # ax1.xlabelvisible = false
 # ax2 = Axis(f[1,2],aspect=1.5)
-# make_ax!(ax2,"ZrnLaserPlots/20SD06/TransectScaling2/",is_scaled=true, special = "Zrn26", elem = "Th",scaling = (-5,50))
+make_ax!(ax1,"ZrnLaserPlots/20SD06/TransectScaling2/",is_scaled=true, special = "Zrn26", elem = "Th",scaling = (-5,50))
 # ax2.xlabelvisible = false
-ax4 = Axis(f[1,1],aspect=1.5)
-make_ax!(ax4,"ZrnLaserPlots/20SD06/TransectScaling2/",is_scaled=true, special = "Zrn26", elem = "Y",averagelines = true)
-ax4.xlabelvisible = false
-ax5 = Axis(f[2,1],aspect=1.5)
-make_ax!(ax5,"ZrnLaserPlots/20SD06/TransectScaling2/",is_scaled=true, special = "Zrn26", elem = "Yb",averagelines = true)
+# ax4 = Axis(f[1,1],aspect=1.5)
+# make_ax!(ax4,"ZrnLaserPlots/20SD06/TransectScaling2/",is_scaled=true, special = "Zrn26", elem = "Y",averagelines = true)
+# ax4.xlabelvisible = false
+# ax5 = Axis(f[2,1],aspect=1.5)
+# make_ax!(ax5,"ZrnLaserPlots/20SD06/TransectScaling2/",is_scaled=true, special = "Zrn26", elem = "Yb",averagelines = true)
 # ax3 = Axis(f[1,2],aspect=1.5)
 # make_ax!(ax3,"ZrnLaserPlots/20SD06/TransectScaling2/",is_scaled=true, special = "Zrn26", elem = "Th/U")
 # ax3.xlabelvisible = false
@@ -779,15 +779,15 @@ make_ax!(ax5,"ZrnLaserPlots/20SD06/TransectScaling2/",is_scaled=true, special = 
 # ax6 = Axis(f[3,2],aspect=1.5)
 # make_ratio_ax!(ax6,"ZrnLaserPlots/20SD06/TransectScaling2/",is_scaled=true, special = "Zrn26", num="Yb",den="Gd")
 # colsize!()
-rowsize!(f.layout,1,Fixed(300))
-rowsize!(f.layout,2,Fixed(300))
-# rowsize!(f.layout,3,Fixed(300))
-colsize!(f.layout,1,Fixed(450))
+# rowsize!(f.layout,1,Fixed(300))
+# rowsize!(f.layout,2,Fixed(300))
+# # rowsize!(f.layout,3,Fixed(300))
+# colsize!(f.layout,1,Fixed(450))
 # colsize!(f.layout,2,Fixed(450))
 
-f[1:2,3] = Legend(f,ax1)
-text!(ax4, 0.03,0.85,text="A",fontsize=36,space = :relative,offset = (4, 0))
-text!(ax5, 0.03,0.85,text="B",fontsize=36,space = :relative,offset = (4, 0))
+f[1,2] = Legend(f,ax1)
+# text!(ax4, 0.03,0.85,text="A",fontsize=36,space = :relative,offset = (4, 0))
+# text!(ax5, 0.03,0.85,text="B",fontsize=36,space = :relative,offset = (4, 0))
 # text!(ax3, 0.03,0.85,text="C",fontsize=36,space = :relative,offset = (4, 0))
 # text!(ax4, 0.03,0.85,text="D",fontsize=36,space = :relative,offset = (4, 0))
 # text!(ax5, 0.03,0.85,text="E",fontsize=36,space = :relative,offset = (4, 0))
@@ -795,4 +795,4 @@ text!(ax5, 0.03,0.85,text="B",fontsize=36,space = :relative,offset = (4, 0))
 resize_to_layout!(f)
 
 
-save(joinpath("ZrnLaserPlots/20SD06/TransectScaling2/","YREE.svg"),f)
+save(joinpath("ZrnLaserPlots/20SD06/TransectScaling2/","U_lines.svg"),f)

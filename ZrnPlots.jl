@@ -8,9 +8,10 @@ using Clustering
 using Distances
 using NearestNeighbors
 using CurveFit
+using Distributions
 
 colourchoice = 2
-# myColours = ["#FF8CA6","#6D8FFF","#F9C52A","#A9EFA5", "#E6A7FB","#000000","#FF0000","#008000","#0000FF","#4B0082","#FF8C00"]
+#colourscheme = ["#FF8CA6","#6D8FFF","#F9C52A","#A9EFA5", "#E6A7FB","#000000","#FF0000","#008000","#0000FF","#4B0082","#FF8C00"]
 include("PlotDefaults.jl")
 
 
@@ -39,14 +40,14 @@ function plotValues(zrnMeas::DataFrame, xVar::String, yVar::String, ax::Axis,fig
         clustVal = 1
         iClust = filter(:Cluster=>==(clustVal),zrnMeas)
         while nrow(iClust) > 0
-            scatter!(iClust[!,Symbol(xVar)],iClust[!,Symbol(yVar)], color = myColours[clustVal])
+            scatter!(iClust[!,Symbol(xVar)],iClust[!,Symbol(yVar)], color =colourscheme[clustVal])
             
             clustVal +=1
             iClust = filter(:Cluster=>==(clustVal),zrnMeas)
         end
     else
         iClust = filter(:Cluster=>==(clustIndex),zrnMeas)
-        scatter!(iClust[!,Symbol(xVar)],iClust[!,Symbol(yVar)], color = myColours[clustIndex])
+        scatter!(iClust[!,Symbol(xVar)],iClust[!,Symbol(yVar)], color =colourscheme[clustIndex])
     end
     # save("ZrnPlots//"*fileName*".svg",fig)
     
@@ -67,6 +68,33 @@ function rangesearch(df,threshold_distance)
     return counts
 end
 
+function model_icg!(ax,b,start,stop; kwargs...)
+    μ = mean([start,stop])
+    σ = μ *2/3
+    d = Truncated(Normal(μ,σ),start,stop)
+    x = rand(d, 200)
+    y = x .+ b
+    scatter!(ax,x,y;kwargs...)
+end
+
+function model_icg!(ax,b,xs; kwargs...)
+    y = xs .+ b
+    scatter!(ax,xs,y;kwargs...)
+end
+
+function model_dcg!(ax,b,start,stop; kwargs...)
+    μ = mean([start,stop])
+    σ = μ *2/3
+    d = Truncated(Normal(μ,σ),start,stop)
+    x = rand(d, 200)
+    y = sqrt.(x.^2 .+ b)
+    scatter!(ax,x,y;kwargs...)
+end
+
+function model_dcg!(ax,b,xs; kwargs...)
+    y = sqrt.(xs.^2 .+ b)
+    scatter!(ax,xs,y;kwargs...)
+end
 # GLMakie.activate!()
 set_theme!(myTheme)
 
@@ -101,8 +129,8 @@ ax = Axis(fig[1,1],aspect=1.0)
 # plotValues(zrnData, "X (mm)", "Y (mm)",ax,fig,"20SD06_XY")
 
 # zrnData2 =  DataFrame(CSV.File(raw"/home/scdyer/Documents/Waterloo/SEM/Zircon CL/ZrnMeasurements/20SD06_reduced.csv"))
-# scatter!(zrnData[!,"X (mm)"],zrnData[!,"Y (mm)"],color = myColours[2])
-# scatter!(zrnData2[!,"X (mm)"],zrnData2[!,"Y (mm)"],color = myColours[3])
+# scatter!(zrnData[!,"X (mm)"],zrnData[!,"Y (mm)"],color =colourscheme[2])
+# scatter!(zrnData2[!,"X (mm)"],zrnData2[!,"Y (mm)"],color =colourscheme[3])
 # text!(zrnData2[!,"X (mm)"],zrnData2[!,"Y (mm)"].+0.2,text=zrnData2[!,:Zircon],align = (:center,:bottom))
 # ax.xlabel = "X (mm)"
 # ax.ylabel = "Y (mm)"
@@ -114,9 +142,60 @@ xlims!(ax,0,250)
 ylims!(ax,0,250)
 fit = linear_fit(zrnData[!,"a0 (μm)"],zrnData[!,"a (μm)"])
 y_fit = fit[1].+fit[2].*range(0.0,250.0)
-lines!(ax,range(0.0,250.0),y_fit,color = myColours[4], linestyle =:dashdot)
+lines!(ax,range(0.0,250.0),y_fit,color =colourscheme[4], linestyle =:dashdot)
 linestring = "a = "*string(round(fit[2],digits=2))*"a0 + "*string(round(fit[1],digits = 2))
-text!(ax, 125,200,text = linestring,fontsize=16,space=:data,color=myColours[4])
+text!(ax, 125,200,text = linestring,fontsize=16,space=:data,color=colourscheme[4])
 ax.xlabel = "Zircon core size (a0 (μm))"
 ax.ylabel = "Total zircon size (a (μm))"
-save("ZrnPlots/20SD06_miyazakiplotB.svg",fig)
+
+icg_ax = Axis(fig[1,1],
+                title = "Ideal ICG",
+                titlesize = 8,
+                aspect = 1,
+                xticklabelsvisible = false,
+                yticklabelsvisible = false,
+                xticksize = 4,
+                xtickwidth = 1,
+                yticksize = 4,
+                ytickwidth = 1,
+                xminorticksize = 3,
+                xminortickwidth = 0.75,
+                yminorticksize = 3,
+                yminortickwidth = 0.75,
+                width =Relative(0.25), 
+                height = Relative(0.25),
+                halign = 0.8, 
+                valign = 0.1, 
+                backgroundcolor=:white)
+
+model_icg!(icg_ax,12,zrnData[!,"a0 (μm)"];markersize = 3,strokewidth = 0.1, color =colourscheme[3])
+xlims!(icg_ax,0,250)
+ylims!(icg_ax,0,250)
+lines!(icg_ax,[0,250],[0,250],color=:black,linestyle=:dash, linewidth = 1)
+
+dcg_ax = Axis(fig[1,1],
+                title = "Ideal DCG",
+                titlesize = 8,
+                aspect = 1,
+                xticklabelsvisible = false,
+                yticklabelsvisible = false,
+                xticksize = 4,
+                xtickwidth = 1,
+                yticksize = 4,
+                ytickwidth = 1,
+                xminorticksize = 3,
+                xminortickwidth = 0.75,
+                yminorticksize = 3,
+                yminortickwidth = 0.75,
+                width =Relative(0.25), 
+                height = Relative(0.25),
+                halign = 0.55, 
+                valign = 0.1, 
+                backgroundcolor=:white)
+
+model_dcg!(dcg_ax,5000,zrnData[!,"a0 (μm)"];markersize = 3,strokewidth = 0.1,color = colourscheme[3])
+xlims!(dcg_ax,0,250)
+ylims!(dcg_ax,0,250)
+lines!(dcg_ax,[0,250],[0,250],color=:black,linestyle=:dash, linewidth = 1)
+
+save("ZrnPlots/20SD06_miyazakiplotC.svg",fig)
