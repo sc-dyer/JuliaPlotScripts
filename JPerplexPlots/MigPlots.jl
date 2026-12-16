@@ -127,8 +127,10 @@ function plot_sourceh2o_range(dir,source_T, host_T)
     save(joinpath(dir,"Source_OS.svg"),fig)
 end
 
+"""
+This seems outdated, not sure what the deal is any more
 
-function xh2o_vs_T(dir,xrange,tspan,geotherm, xnodes, tnodes, host_P)
+function xh2o_vs_T(dir,xrange,tspan,geotherm, xnodes, tnodes, host_P;system = :open, melt_proportion = nothing)
     hostlib = init_meemum(joinpath(dir,"Host_CS"))
     host_compo = hostlib.composition
     close_meemum!(hostlib)
@@ -161,7 +163,23 @@ function xh2o_vs_T(dir,xrange,tspan,geotherm, xnodes, tnodes, host_P)
     hosts = []
     
     for i in 1:lastindex(trange)
-        sourcex, meltx, hostx = equilibrate_open_system(joinpath(dir,"MeltSource"),joinpath(dir,"Host"),trange[i],prange[i],tstart,host_P,source_compo1,source_compo2, steps =xnodes, phasefunc = [feldspar_conditions])
+        if system == :open
+            sourcex, meltx, hostx = equilibrate_open_system(joinpath(dir,"MeltSource"),joinpath(dir,"Host"),
+                                            trange[i],prange[i],tstart,host_P,source_compo1,source_compo2, 
+                                            steps =xnodes, phasefunc = [feldspar_conditions])
+        elseif system == :closed
+            hostlib = init_meemum(joinpath(dir,"Host"))
+            hostcompo = hostlib.composition
+            close_meemum!(hostlib)
+            sourcelib = init_meemum(joinpath(dir,"MeltSource"))
+            sourcecompo = sourcelib.composition
+            sourcex, meltx, hostx = equilibrate_closed_system.((sourcelib,),(sourcecompo,), (hostcompo,),
+                                            trange[i],prange[i],tstart,host_P,source_compo1,source_compo2, 
+                                            steps =xnodes, phasefunc = [feldspar_conditions])
+            close_meemum!(sourcelib)
+        else
+            throw(ArgumentError("Unacceptable value for `system`, must be `:open` or `closed`"))
+        end
         fig = Figure(size = (500,1500))
         ax1 = Axis(fig[1,1],aspect = 1.0)
        
@@ -226,8 +244,9 @@ function xh2o_vs_T(dir,xrange,tspan,geotherm, xnodes, tnodes, host_P)
     Colorbar(fig[1,2],c1)
     save(joinpath(dir,"source_melt_contours.svg"),fig)
 end
+"""
 
-function melt_path_xh2o(dir,xrange,host_T, host_P, source_P, source_t_start, source_t_stop;xnodes = 10,tsteps = 500)
+function melt_path_xh2o(dir,xrange,host_T, host_P, source_P, source_t_start, source_t_stop;xnodes = 10,tsteps = 500, system = :open, melt_proportion = 0.1)
     hostfile = joinpath(dir,"Host")
     sourcefile = joinpath(dir,"MeltSource")
     t_path = [source_t_start,source_t_stop]
@@ -253,10 +272,16 @@ function melt_path_xh2o(dir,xrange,host_T, host_P, source_P, source_t_start, sou
     xaxis_var = []
     count = 1
     for compo in comporange
-    
-        melts_f, hosts, restite_compos, system_steps, extract_T, extract_P = 
-                                    melt_cycle_model_open(hostfile,sourcefile,host_T,host_P,t_path,p_path,numsteps = tsteps,source_compo = compo,phasefunc = [feldspar_conditions])
-        
+        if system == :open
+            melts_f, hosts, restite_compos, system_steps, extract_T, extract_P = 
+                                        melt_cycle_model_open(hostfile,sourcefile,host_T,host_P,t_path,p_path,numsteps = tsteps,source_compo = compo,phasefunc = [feldspar_conditions])
+        elseif system == :closed
+            melts_f, hosts, restite_compos, system_steps, extract_T, extract_P = 
+                            melt_cycle_model_closed(hostfile,sourcefile,host_T,host_P,t_path,p_path,melt_proportion,numsteps = tsteps,source_compo = compo,phasefunc = [feldspar_conditions])
+
+        else
+            throw(ArgumentError("Unacceptable value for `system`, must be `:open` or `closed`"))
+        end
        
         fig = Figure()
         ax1 = Axis(fig[1,1],aspect = 1.0, title = "Melt Source")
@@ -326,6 +351,7 @@ function melt_path_xh2o(dir,xrange,host_T, host_P, source_P, source_t_start, sou
     save(joinpath(dir,"modebox_summary.svg"),fig)
 
 end
+
 
 function plot_saves(maindir,sourcename,host1,host2,pindex)
     fig = Figure(size = (2000,800))
