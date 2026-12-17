@@ -18,6 +18,8 @@ COLOR_REF = Dict("Cpx" => 1,
 include("../PlotDefaults.jl")
 set_theme!(myTheme)
 
+
+
 function feldspar_conditions(phase)
     if lowercase(phase.name) == "fsp"
         k2o = getchemical(phase.composition,"K2O")
@@ -461,6 +463,17 @@ function plot_saves(maindir,sourcename,host1,host2,pindex)
 
     save(joinpath(maindir,sourcename*"_source_modeboxes.svg"),fig)
 end
+
+function plot_pie(ax,petrosys; kwargs...)
+
+    vols = vol.(petrosys.phases)
+    labels =  name.(petrosys.phases)
+    colors = getindex.((COLOR_REF,),labels)
+
+    pie!(ax,vols,label=labels)
+    
+end
+
 # println("Group 1")
 # plot_sourceh2o_range("23SD20A_source_23SD20A_host1/",875,800)
 # println("Group 2")
